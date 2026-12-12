@@ -1,76 +1,757 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>REFEREE | Road to Glory</title><style>
-*{box-sizing:border-box}body{margin:0;background:#07100e;color:white;font:15px system-ui,sans-serif;overflow:hidden;touch-action:none}canvas{display:block}button,select,input{font:inherit}button{cursor:pointer;border:1px solid #ffffff30;background:#192b26;color:white;padding:13px 19px;border-radius:12px;font-weight:700}button:hover{background:#31584a}.primary{background:#c5ff43;color:#102000;border:0}.screen{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(100deg,#07120ff5,#07120f66);z-index:5;padding:20px;overflow:auto}.panel{width:min(650px,100%);padding:28px;background:#101c1aee;border:1px solid #ffffff26;border-radius:25px;box-shadow:0 20px 80px #0008}h1{font-size:clamp(42px,9vw,88px);letter-spacing:-.08em;line-height:.85;margin:15px 0;color:#d5ff65}h2{margin:10px 0}small,.muted{color:#a9bdb4}p{line-height:1.5}.tag{letter-spacing:.22em;font-size:11px;color:#b9ee5c}.actions{display:flex;gap:10px;flex-wrap:wrap}.hide{display:none!important}#hud{position:absolute;inset:0;pointer-events:none}#score{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#101a20ee;border-radius:10px;padding:12px 20px;text-align:center;min-width:190px;font-weight:800;font-variant-numeric:tabular-nums}#grade{position:absolute;top:15px;left:15px;background:#10221be8;padding:12px;border-radius:10px}#pause{position:absolute;right:15px;top:15px;pointer-events:auto}#notice{position:absolute;top:27%;left:50%;transform:translateX(-50%);text-align:center;background:#0c1715dd;border-radius:12px;padding:12px 20px;max-width:90%;width:max-content}#hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);text-align:center;color:#eee;text-shadow:0 1px 4px #000}#stick{position:absolute;bottom:35px;left:30px;width:120px;height:120px;border:1px solid #ffffff80;border-radius:50%;background:#0004;pointer-events:auto}#knob{position:absolute;left:38px;top:38px;width:44px;height:44px;background:#ffffff80;border-radius:50%}#mobile{position:absolute;right:22px;bottom:32px;display:flex;gap:8px;align-items:end;pointer-events:auto}#mobile button{border-radius:50%;width:70px;height:70px;padding:0;background:#12221ac9}#mobile .whistle{background:#c5ff43;color:#15230a;width:85px;height:85px}#map{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);width:130px;height:83px;border:1px solid #ffffff70;background:#152c23aa;border-radius:7px}#decision .panel{max-width:490px}#decision button{flex:1}#error{position:absolute;top:0;z-index:99;background:#902;color:white;padding:10px;display:none}@media(pointer:fine){#stick,#mobile{display:none}}@media(pointer:coarse){#hint{display:none}#map{bottom:8px;width:100px;height:62px}}@media(max-height:480px){.panel{padding:16px}h1{font-size:48px}p{margin:8px 0}#stick{width:100px;height:100px;bottom:15px}#knob{left:28px;top:28px}#mobile{bottom:15px}#mobile button{width:55px;height:55px}#mobile .whistle{width:70px;height:70px}}
-</style></head><body><div id="error"></div><div id="menu" class="screen"><div class="panel"><div class="tag">VORTEX SPORTS • CAREER SERIES / 01</div><h1>REFEREE.</h1><h2>Road to Glory</h2><p>Dein Pfiff. Deine Entscheidung. Deine Karriere.</p><p id="career"></p><p><label>Begegnung <select id="fixture" style="background:#172b23;color:white;padding:8px;border-radius:8px"><option value="0">Zürich – Bern</option><option value="1">Arsenal – Chelsea</option><option value="2">Liverpool – Manchester City</option><option value="3">Barcelona – Madrid</option><option value="4">Schweiz – Deutschland</option></select></label></p><div class="actions"><button class="primary" id="start">Match starten</button><button id="training">Regeltraining</button><button id="settings">Einstellungen</button></div><p class="muted">PC: WASD · Maus ziehen · Leertaste Pfiff · E Vorteil · V Replay · C Kamera<br>Handy: Joystick · rechte Bildschirmhälfte ziehen · Pfiff / Vorteil. Querformat empfohlen.</p><small>ALPHA 0.2 • Match Engine • Lokaler Spielstand</small></div></div>
-<div id="hud" class="hide"><div id="grade">BEWERTUNG <b id="rating">7.0</b></div><div id="score">ZÜR 0 : 0 BER<br><small id="clock">00:00</small></div><button id="pause">Ⅱ</button><div id="notice" class="hide"></div><canvas id="map" width="160" height="100"></canvas><div id="hint">WASD · Maus ziehen · SPACE Pfeifen · E Vorteil · C Kamera · V Replay</div><div id="stick"><div id="knob"></div></div><div id="mobile"><button id="cam">CAM</button><button id="adv">Vorteil</button><button class="whistle" id="wh">PFEIFEN</button></div></div>
-<div id="decision" class="screen hide"><div class="panel"><div class="tag">MATCH CONTROL</div><h2 id="incidentTitle">Entscheidung</h2><p id="incidentText"></p><div class="actions" id="choices"></div><p><button id="replay">Situation wiederholen</button></p><small>Beurteile die beobachtete Aktion. Wiederholungen sind eine Trainingshilfe.</small></div></div>
-<div id="result" class="screen hide"><div class="panel"><div class="tag">MATCH REPORT</div><h2 id="reportTitle">Abpfiff</h2><p id="report"></p><button class="primary" id="back">Zur Karriere</button></div></div>
-<div id="options" class="screen hide"><div class="panel"><h2>Einstellungen</h2><p>Grafik <select id="quality"><option value="1">Performance</option><option value="1.5">Ausgewogen</option><option value="2">High</option></select></p><p>Kameraempfindlichkeit <input id="sens" type="range" min="1" max="8" value="4"></p><button id="optBack">Zurück</button></div></div>
-<script type="module">
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-const $=id=>document.getElementById(id), show=(id,on=true)=>$(id).classList.toggle('hide',!on), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let save={xp:0,matches:0,best:0};try{save={...save,...JSON.parse(localStorage.getItem('referee-career-v1')||'{}')}}catch{}
-const leagues=['Juniorenliga','5. Liga','4. Liga','3. Liga','2. Liga','1. Liga','Promotion League','Challenge League','Super League','International','WM-Finale'];
-const league=()=>leagues[Math.min(leagues.length-1,Math.floor(save.xp/180))];function career(){ $('career').textContent=league()+' • '+save.xp+' XP • '+save.matches+' Spiele • Bestnote '+save.best.toFixed(1); }career();
-const scene=new T.Scene();scene.background=new T.Color(0x9eb9cd);scene.fog=new T.Fog(0x9eb9cd,90,210);const camera=new T.PerspectiveCamera(67,innerWidth/innerHeight,.1,300);const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;document.body.prepend(renderer.domElement);scene.add(new T.HemisphereLight(0xffffff,0x435b3f,2.1));const sun=new T.DirectionalLight(0xfff2d7,2.4);sun.position.set(-30,65,20);scene.add(sun);
-const mat=(c)=>new T.MeshStandardMaterial({color:c,roughness:.86});const white=mat(0xf4f4e8), dark=mat(0x293438), metal=mat(0xabb8bf);
-function box(w,h,d,m,x,y,z,parent=scene){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
-box(180,.2,160,mat(0x40574a),0,-.21,0);for(let i=0;i<14;i++)box(7.5,.12,68,mat(i%2?0x317e43:0x398c49),-48.75+i*7.5,-.06,0);
-function line(x,z,x2,z2){let a=box(Math.hypot(x2-x,z2-z),.018,.11,white,(x+x2)/2,.012,(z+z2)/2);a.rotation.y=-Math.atan2(z2-z,x2-x)}
-function rect(x,z,w,d){line(x,z,x+w,z);line(x+w,z,x+w,z+d);line(x+w,z+d,x,z+d);line(x,z+d,x,z)}
-rect(-52.5,-34,105,68);line(0,-34,0,34);for(let i=0;i<64;i++){let a=i*Math.PI/32,b=(i+1)*Math.PI/32;line(Math.cos(a)*9.15,Math.sin(a)*9.15,Math.cos(b)*9.15,Math.sin(b)*9.15)}for(const s of [-1,1]){rect(s<0?-52.5:36,-20.15,16.5,40.3);rect(s<0?-52.5:47,-9.16,5.5,18.32);for(const z of [-3.66,3.66])box(.12,2.44,.12,white,s*52.5,1.22,z);box(.12,.12,7.44,white,s*52.5,2.44,0);for(let z=-3.6;z<=3.7;z+=.4)box(.025,2.44,.025,white,s*54.5,1.22,z);for(let y=.2;y<2.5;y+=.25)box(.025,.025,7.32,white,s*54.5,y,0)}
-for(const s of [-1,1]){for(let r=0;r<7;r++)box(112,.65,1.7,mat(r%2?0x34464d:0x52656b),0,.3+r*.65,s*(39+r*1.7));box(112,.3,15,dark,0,6.1,s*45);for(let x=-52;x<=52;x+=13)box(.25,6,.25,metal,x,3,s*51);for(let x=-51;x<52;x+=6)box(5.7,.9,.2,mat(x%12?0x172a35:0x84b22a),x,.45,s*35.5)}
-const crowd=new T.InstancedMesh(new T.SphereGeometry(.23,5,4),mat(0xffffff),1100);let dummy=new T.Object3D(),col=new T.Color();for(let i=0;i<1100;i++){let s=i%2?1:-1,r=Math.floor(Math.random()*7);dummy.position.set((Math.random()-.5)*107,1+r*.65,s*(39+r*1.7));dummy.scale.set(1,1.5,1);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);crowd.setColorAt(i,col.setHSL(Math.random(),.45,.35+Math.random()*.35))}scene.add(crowd);
-for(const x of [-60,60])for(const z of [-43,43]){box(.5,21,.5,metal,x,10.5,z);box(5,1.1,.5,white,x,21,z)}
-const skin=mat(0xc28b63), shorts=mat(0x182127), shoe=mat(0x161616);const bodyGeo=new T.CapsuleGeometry(.27,.38,3,8), headGeo=new T.SphereGeometry(.19,10,8), limbGeo=new T.CapsuleGeometry(.095,.43,2,6);
-function person(color){let g=new T.Group();scene.add(g);let shirt=mat(color);const mesh=(geo,m,x,y,z)=>{let o=new T.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};mesh(bodyGeo,shirt,0,1.17,0);mesh(headGeo,skin,0,1.82,0);mesh(new T.SphereGeometry(.195,8,6),dark,0,1.89,-.025).scale.set(1,.55,1);box(.49,.28,.35,shorts,0,.81,0,g);let legs=[mesh(limbGeo,shorts,-.14,.47,0),mesh(limbGeo,shorts,.14,.47,0)];let arms=[mesh(limbGeo,skin,-.35,1.15,0),mesh(limbGeo,skin,.35,1.15,0)];let feet=[box(.17,.15,.3,shoe,-.14,.12,.05,g),box(.17,.15,.3,shoe,.14,.12,.05,g)];return {g,legs,arms,feet,shirt}}
-const fixtures=[["ZÜR","BER",0x2e75e8,0xffcc22],["ARS","CHE",0xd71932,0x174bd1],["LIV","MCI",0xc8102e,0x75c5ed],["BAR","MAD",0x243e93,0xf4f4f4],["SUI","GER",0xe32435,0xe9e9e9]];let fixture=fixtures[0];const players=[];for(let team=0;team<2;team++)for(let i=0;i<11;i++){let p=person(team?0xe63345:0x2e75e8);let row=i===0?0:i<5?1:i<9?2:3;let hx=(team?1:-1)*(row===0?48:row===1?31:row===2?14:5);let hz=i===0?0:((i-1)%4-1.5)*13;Object.assign(p,{team,i,hx,hz});players.push(p)}
-const ref=person(0xe6ed25);let ball=new T.Mesh(new T.SphereGeometry(.24,16,12),white);scene.add(ball);for(let i=0;i<12;i++){let a=i*2.399,b=Math.acos(1-2*(i+.5)/12);let patch=new T.Mesh(new T.CircleGeometry(.075,5),dark);let n=new T.Vector3(Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a));patch.position.copy(n.clone().multiplyScalar(.241));patch.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),n);ball.add(patch)}
-const grassCanvas=document.createElement('canvas');grassCanvas.width=grassCanvas.height=256;const gc=grassCanvas.getContext('2d');gc.fillStyle='#b1b1b1';gc.fillRect(0,0,256,256);for(let i=0;i<16000;i++){let x=Math.random()*256,y=Math.random()*256;gc.fillStyle='rgba(20,45,15,'+(Math.random()*.22)+')';gc.fillRect(x,y,1,2+Math.random()*4)}const grassTexture=new T.CanvasTexture(grassCanvas);grassTexture.wrapS=grassTexture.wrapT=T.RepeatWrapping;grassTexture.repeat.set(3,26);scene.traverse(o=>{if(o.isMesh&&o.material?.color&&[0x317e43,0x398c49].includes(o.material.color.getHex())){o.material.map=grassTexture;o.material.needsUpdate=true}});
-const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;let sc=shadowCanvas.getContext('2d'),sg=sc.createRadialGradient(32,32,2,32,32,32);sg.addColorStop(0,'rgba(0,0,0,.42)');sg.addColorStop(1,'rgba(0,0,0,0)');sc.fillStyle=sg;sc.fillRect(0,0,64,64);const shadowTex=new T.CanvasTexture(shadowCanvas);for(const p of [...players,ref]){let shadow=new T.Mesh(new T.PlaneGeometry(1.7,1.7),new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.035;p.g.add(shadow)}
-let liveScene=null,sceneCooldown=0,skillTime=0,skillName='',ballVel=new T.Vector3();let keys={},joy={x:0,y:0},yaw=0,pitch=.1,first=false,mode='menu',elapsed=0,grade=7,goals=[0,0],owner=6,passTime=0,flight=null,nextEvent=14,event=null,answered=0,correct=0,training=false,noticeUntil=0,last=performance.now(),audio=null,replayEnd=0,history=[],replayFrames=[],replayIndex=0;
-const scenarios=[{title:'Zweikampf',text:'Ein Verteidiger trifft den Gegenspieler am Bein, ohne den Ball zu spielen.',options:['Weiterspielen','Freistoss','Gelbe Karte','Rote Karte'],right:1},{title:'Rücksichtsloses Tackling',text:'Der Verteidiger kommt deutlich zu spät und trifft den Gegner rücksichtslos.',options:['Weiterspielen','Freistoss ohne Karte','Gelbe Karte','Rote Karte'],right:2},{title:'Saubere Balleroberung',text:'Der Verteidiger spielt fair den Ball; der Angreifer stolpert ohne regelwidrigen Kontakt.',options:['Weiterspielen','Freistoss','Gelbe Karte','Rote Karte'],right:0},{title:'Foul im Strafraum',text:'Ein Verteidiger hält den Angreifer im eigenen Strafraum am Trikot. Keine klare Torchance wird vereitelt.',options:['Abstoss','Freistoss ausserhalb','Elfmeter','Weiterspielen'],right:2},{title:'Abseits',text:'Beim Zuspiel steht der Angreifer in der gegnerischen Hälfte näher zur Torlinie als Ball und vorletzter Gegner. Er spielt den Ball.',options:['Weiterspielen','Indirekter Freistoss','Elfmeter','Gelbe Karte'],right:1},{title:'Grobes Foulspiel',text:'Ein Spieler springt mit gestrecktem Bein und übermässiger Kraft in den Gegner.',options:['Weiterspielen','Freistoss ohne Karte','Gelbe Karte','Rote Karte'],right:3},{title:'Vorteil',text:'Nach einem leichten Foul bleibt der Ball bei der angreifenden Mannschaft, die sofort eine klare Angriffsmöglichkeit hat.',options:['Vorteil','Sofort abpfeifen','Rote Karte','Einwurf'],right:0}];
-function tone(freq=1900,d=.15){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
-function notify(s){$('notice').textContent=s;show('notice');noticeUntil=performance.now()+3000}
-function reset(){liveScene=null;sceneCooldown=0;players.forEach(p=>p.g.position.set(p.hx,0,p.hz));ref.g.position.set(-7,0,-8);ball.position.set(0,.24,0);owner=6;flight=null;passTime=0;history=[]}
-function start(t=false){fixture=fixtures[Number($("fixture").value)]||fixtures[0];players.forEach(p=>p.shirt.color.setHex(p.i===0?(p.team?0x34d399:0xf59e0b):fixture[2+p.team]));training=t;elapsed=0;grade=7;goals=[0,0];answered=correct=0;event=null;nextEvent=7;reset();yaw=0;mode='play';show('menu',false);show('hud');show('decision',false);notify('Anpfiff • Bleib in Ballnähe');tone()}
-function end(){mode='result';show('hud',false);show('decision',false);show('result');let xp=Math.round(grade*10+correct*12);if(!training){save.xp+=xp;save.matches++;save.best=Math.max(save.best,grade);try{localStorage.setItem('referee-career-v1',JSON.stringify(save))}catch{}}$('reportTitle').textContent=training?'Training beendet':'Abpfiff';$('report').textContent='Endstand '+goals.join(' : ')+' • Note '+grade.toFixed(1)+' / 10 • '+correct+' von '+answered+' Entscheidungen richtig. '+(training?'Training ohne Karriere-XP.':'+'+xp+' XP • '+league());tone(1700,.5)}
-const extra=[
-{title:'Handspiel',text:'Der Verteidiger bewegt den ausgestreckten Arm aktiv zum Ball.',options:['Weiterspielen','Direkter Freistoss','Indirekter Freistoss','Abstoss'],right:1,kind:'hand'},
-{title:'Unabsichtlicher Armkontakt',text:'Der Ball trifft den eng am Körper gehaltenen Arm, ohne aktive Bewegung zum Ball.',options:['Weiterspielen','Freistoss','Gelbe Karte','Rot'],right:0,kind:'hand'},
-{title:'Schwalbe',text:'Der Angreifer lässt sich ohne Kontakt fallen, um einen Freistoss zu erhalten.',options:['Weiterspielen','Elfmeter','Gelbe Karte wegen Unsportlichkeit','Rot'],right:2,kind:'dive'},
-{title:'Ball im Aus',text:'Der Ball überquert die Seitenlinie vollständig; zuletzt berührt ihn der rote Spieler.',options:['Einwurf für Rot','Einwurf für Blau','Abstoss','Eckball'],right:1,kind:'out'},
-{title:'Torhüterparade',text:'Der Torhüter lenkt den Schuss über die eigene Torlinie. Kein Tor.',options:['Abstoss','Eckball','Einwurf','Elfmeter'],right:1,kind:'save'},
-{title:'Hohes Bein',text:'Ein Spieler gefährdet den Gegner mit einem hohen Bein ohne Körperkontakt.',options:['Weiterspielen','Indirekter Freistoss','Elfmeter','Rot'],right:1,kind:'high'},
-{title:'Rückpass',text:'Der Torhüter nimmt einen absichtlich mit dem Fuss zugespielten Rückpass mit den Händen auf.',options:['Weiterspielen','Indirekter Freistoss','Elfmeter','Rot'],right:1,kind:'backpass'}];
-const kinds=['slide','reckless','clean','hold','offside','red','advantage'];scenarios.forEach((s,i)=>s.kind=kinds[i]);scenarios.push(...extra);
-function incident(){let e=scenarios[Math.floor(Math.random()*scenarios.length)],a=players[owner],d=players.filter(p=>p.team!==a.team&&p.i!==0).sort((p,q)=>p.g.position.distanceTo(a.g.position)-q.g.position.distanceTo(a.g.position))[0];let dir=a.team?-1:1,x=clamp(a.g.position.x,-37,37),z=clamp(a.g.position.z,-24,24);if(e.kind==='hold'){x=dir*44;z=5}if(e.kind==='out')z=32;if(e.kind==='save'||e.kind==='backpass'){x=dir*44;z=0;d=players.find(p=>p.team!==a.team&&p.i===0)}liveScene={e,a,d,x,z,dir,t:0,phase:0};flight=null;mode='scene';notify('Beobachte den Zweikampf');}
-function sceneStep(dt){let s=liveScene;s.t+=dt;elapsed+=dt;let t=s.t,a=s.a,d=s.d,k=s.e.kind,dir=s.dir;move(a,s.x+dir*clamp(t*3,0,5),s.z,5,dt);move(d,s.x+dir*(3-t*2),s.z+1.2,7,dt);for(let p of players){if(p!==a&&p!==d)move(p,p.hx+ball.position.x*.18,p.hz,2.5,dt)}ball.position.set(a.g.position.x+dir*.7,.24,a.g.position.z);
-if(t>.8&&t<2.4){let f=Math.sin(clamp((t-.8)/1.6,0,1)*Math.PI);if(['slide','reckless','red','clean','advantage'].includes(k)){d.g.rotation.z=-dir*f*1.15;d.legs[0].rotation.x=-1.2;d.g.position.y=.12*f;if(k!=='clean'){a.g.rotation.z=dir*f*.85;a.g.position.y=.12*f}else ball.position.x+=dir*f*3}if(k==='hold'){d.arms[0].rotation.x=-1.4;a.g.rotation.z=f*.35}if(k==='hand'){d.arms[0].rotation.z=-1.35;ball.position.set(d.g.position.x,.5+f, d.g.position.z-.55)}if(k==='dive')a.g.rotation.z=f*1.4;if(k==='high')d.legs[0].rotation.x=-1.5;if(k==='offside')ball.position.x=s.x+dir*t*5;if(k==='out')ball.position.z=32+t*1.4;if(k==='save'||k==='backpass'){d.arms.forEach(a=>a.rotation.x=-1.6);ball.position.set(d.g.position.x,.9+f,d.g.position.z)}}
-let target=new T.Vector3((a.g.position.x+d.g.position.x)/2,1,(a.g.position.z+d.g.position.z)/2);let p=ref.g.position;p.lerp(new T.Vector3(target.x-dir*7,0,target.z+8),dt*2);yaw=Math.atan2(target.x-p.x,p.z-target.z);if(!history.length||elapsed-history.at(-1).t>.08){history.push({t:elapsed,b:ball.position.toArray(),p:players.map(p=>[...p.g.position.toArray(),p.g.rotation.y,p.g.rotation.z])});if(history.length>50)history.shift()}
-if(t>2.7){event=s.e;mode='pending';notify('Deine Entscheidung!');setTimeout(()=>{if(mode==='pending')decide()},1800)}}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>NIGHT PARKING | Vortex</title>
+  <style>
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;height:100%;overflow:hidden;background:#07080a;color:#eef2f7;font-family:Inter,system-ui,Arial,sans-serif;touch-action:none}
+    canvas{display:block}
+    .screen{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#132030 0,#0a0f15 45%,#040608 100%);z-index:9;padding:18px}
+    .panel{width:min(980px,95vw);background:linear-gradient(180deg,rgba(17,24,33,.92),rgba(8,12,18,.95));border:1px solid rgba(255,255,255,.1);border-radius:24px;box-shadow:0 20px 70px rgba(0,0,0,.45);padding:22px 24px;backdrop-filter:blur(10px)}
+    h1,h2,p{margin:0}
+    h1{font-size:clamp(42px,7vw,84px);letter-spacing:.06em;line-height:.9}
+    h2{font-size:clamp(16px,2vw,22px);font-weight:700;opacity:.92}
+    p{line-height:1.45}
+    .tag{display:inline-block;padding:7px 10px;border:1px solid rgba(255,255,255,.14);border-radius:999px;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:#c6d4e7;background:rgba(255,255,255,.04);margin-bottom:14px}
+    .hero{display:grid;grid-template-columns:1.25fr .95fr;gap:22px;align-items:stretch}
+    .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px}
+    .muted{color:#a6b6c9}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+    button,select,input{font:inherit}
+    button{border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,#162230,#0e151f);color:#f4f8ff;padding:14px 18px;border-radius:14px;font-weight:800;letter-spacing:.02em;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+    button:hover{filter:brightness(1.08)}
+    button.primary{background:linear-gradient(180deg,#81d9ff,#2e93d9);color:#031017;border:0}
+    button.warn{background:linear-gradient(180deg,#ffd15c,#dc8f1f);color:#231200;border:0}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+    .stat b{display:block;font-size:22px;margin-top:4px}
+    #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+    #topbar{position:absolute;left:16px;right:16px;top:14px;display:grid;grid-template-columns:1.2fr 1fr auto;gap:12px;align-items:start}
+    .glass{background:rgba(8,12,18,.58);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:12px 14px;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.2)}
+    #missionTitle{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#b8c6d8}
+    #missionText{margin-top:4px;font-size:16px;font-weight:800}
+    #subText{margin-top:4px;font-size:12px;color:#9db0c7}
+    #nightBadge{font-weight:800;font-size:14px}
+    #statusBox{font-size:13px;line-height:1.45}
+    #miniMap{position:absolute;right:16px;bottom:16px;width:175px;height:118px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:rgba(7,10,14,.68);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.2)}
+    #cross{position:absolute;left:50%;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.8);border-radius:50%;box-shadow:0 0 20px rgba(255,255,255,.18)}
+    #notice{position:absolute;left:50%;bottom:142px;transform:translateX(-50%);padding:10px 14px;border-radius:14px;background:rgba(8,12,18,.82);border:1px solid rgba(255,255,255,.08);font-weight:700;font-size:14px;backdrop-filter:blur(10px);opacity:0;transition:.25s;max-width:min(92vw,720px);text-align:center}
+    #notice.show{opacity:1}
+    #interactHint{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);padding:8px 12px;border-radius:12px;background:rgba(8,12,18,.78);border:1px solid rgba(255,255,255,.08);font-size:13px;opacity:0;transition:.2s}
+    #interactHint.show{opacity:1}
+    .hide{display:none !important}
+    #mobileControls{position:fixed;inset:0;z-index:6;pointer-events:none}
+    #stickBase,#lookBase{position:absolute;bottom:18px;width:128px;height:128px;border-radius:50%;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);backdrop-filter:blur(8px);pointer-events:auto}
+    #stickBase{left:18px} #lookBase{right:18px}
+    .knob{position:absolute;left:50%;top:50%;width:62px;height:62px;border-radius:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.16)}
+    .mBtn{position:absolute;pointer-events:auto;border-radius:18px;padding:14px 16px;min-width:68px;text-align:center}
+    #flashBtn{right:24px;bottom:164px}
+    #interactBtn{right:102px;bottom:164px}
+    #camBtn{left:162px;bottom:164px}
+    #runBtn{left:162px;bottom:236px}
+    #cctvBtn{right:24px;bottom:236px}
+    #cctvOverlay{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.76);display:none;place-items:center;padding:18px}
+    #cctvInner{width:min(980px,95vw);background:#0c1117;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:16px;box-shadow:0 25px 80px rgba(0,0,0,.45)}
+    #cctvGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+    .feed{position:relative;aspect-ratio:16/10;background:linear-gradient(180deg,#202b36,#0f151d);border-radius:16px;border:1px solid rgba(255,255,255,.08);overflow:hidden}
+    .feed canvas{width:100%;height:100%}
+    .feedLabel{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:6px 9px;font-size:12px}
+    #result strong{font-size:19px}
+    .list{display:grid;gap:8px;margin-top:12px}
+    ul{margin:10px 0 0 18px;padding:0}
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      #topbar{grid-template-columns:1fr;right:100px}
+      #miniMap{width:140px;height:100px}
+    }
+    @media (max-width:720px){
+      #miniMap{display:none}
+      #topbar{right:12px}
+      #notice{bottom:208px}
+      #interactHint{bottom:176px}
+    }
+  </style>
+</head>
+<body>
+  <div id="menu" class="screen">
+    <div class="panel">
+      <div class="hero">
+        <div>
+          <div class="tag">VORTEX • REAL LIFE SERIES / 01</div>
+          <h1>NIGHT<br>PARKING</h1>
+          <h2>Security Shift Simulator</h2>
+          <p class="muted" style="margin-top:14px">Du übernimmst die Nachtschicht in einer luxuriösen Tiefgarage. Kontrolliere Licht, Schranke und Kameras, patrouilliere durch das Gebäude und reagiere auf verdächtige Ereignisse. Ziel: eine atmosphärische, realistische Browser-Experience für Handy und PC.</p>
+          <div class="actions">
+            <button id="startBtn" class="primary">Schicht starten</button>
+            <button id="howBtn">Steuerung</button>
+            <button id="settingsBtn">Einstellungen</button>
+          </div>
+          <div class="stats">
+            <div class="card stat"><span class="muted">Beste Nacht</span><b id="bestNight">1</b></div>
+            <div class="card stat"><span class="muted">Bestwertung</span><b id="bestScore">0</b></div>
+            <div class="card stat"><span class="muted">Abgeschlossene Schichten</span><b id="shiftsDone">0</b></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <strong>Highlights</strong>
+            <ul class="muted">
+              <li>Ego-Perspektive mit Taschenlampe</li>
+              <li>Detaillierte Tiefgarage mit CCTV-Kameras</li>
+              <li>Patrouillen, Schranke und Sicherheitskonsole</li>
+              <li>Missionen mit Alarmen und verdächtigen Fahrzeugen</li>
+              <li>Optimierte mobile Steuerung plus PC-Steuerung</li>
+            </ul>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <strong>Steuerung</strong>
+            <div class="list muted">
+              <div><b>PC:</b> WASD bewegen, Maus/Finger ziehen, Shift sprinten, E interagieren, F Taschenlampe, C CCTV, V Kamerawechsel</div>
+              <div><b>Handy:</b> linker Stick bewegen, rechter Stick umschauen, Buttons für Taschenlampe, Interaktion, CCTV und Sprint</div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <strong>Status</strong>
+            <p id="saveText" class="muted" style="margin-top:8px">Lokaler Spielstand aktiv.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-function decide(){if(!event)return;mode='decision';show('decision');$('incidentTitle').textContent=event.title;$('incidentText').textContent=event.text;$('choices').replaceChildren(...event.options.map((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>answer(i);return b}));}
-function answer(i){if(!event||mode!=='decision')return;players.forEach(p=>{p.g.rotation.z=0;p.g.position.y=0});liveScene=null;answered++;let good=i===event.right;correct+=Number(good);grade=clamp(grade+(good?.55:-.85),1,10);notify(good?'Richtige Entscheidung +0.55':'Fehlentscheidung: '+event.options[event.right]);if(i!==0)tone();event=null;show('decision',false);mode='play';nextEvent=elapsed+9+Math.random()*9;if(training&&answered>=5)end()}
-function whistle(){if(mode==='pending'){tone();decide()}else if(mode==='play'){tone();grade=clamp(grade-.2,1,10);notify('Unnötiger Pfiff −0.2')}}
-function advantage(){if(mode==='pending'){decide();let i=event.options.indexOf('Vorteil');answer(i>=0?i:0)}else notify('Weiterspielen')}
-function replay(){if(mode!=='decision'||history.length<2)return;replayFrames=history.slice();replayIndex=0;mode='replay';show('decision',false);notify('WIEDERHOLUNG • letzte Sekunden')}
-function pose(p,t,speed){for(let i=0;i<2;i++){let a=Math.sin(t*9+i*Math.PI)*Math.min(.85,speed*.14);p.legs[i].rotation.x=a;p.arms[i].rotation.x=-a*.75;p.feet[i].position.z=Math.sin(a)*.22}}
-function move(p,x,z,s,dt){let dx=x-p.g.position.x,dz=z-p.g.position.z,d=Math.hypot(dx,dz);if(d>.15){let a=Math.min(d,s*dt);p.g.position.x+=dx/d*a;p.g.position.z+=dz/d*a;p.g.rotation.y=Math.atan2(dx,dz);pose(p,elapsed,s)}else pose(p,elapsed,0)}
-function simulate(dt){elapsed+=dt;let v=new T.Vector3((keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,0,(keys.KeyS?1:0)-(keys.KeyW?1:0)+joy.y);if(v.length()>1)v.normalize();v.applyAxisAngle(new T.Vector3(0,1,0),-yaw);let speed=keys.ShiftLeft||Math.hypot(joy.x,joy.y)>.85?8:5;let rp=ref.g.position;if(v.length()>.03){rp.addScaledVector(v,speed*dt);ref.g.rotation.y=Math.atan2(v.x,v.z);pose(ref,elapsed,speed)}else pose(ref,elapsed,0);rp.x=clamp(rp.x,-57,57);rp.z=clamp(rp.z,-37,37);
-let carrier=players[owner],dir=carrier.team?-1:1;let bp=ball.position;passTime+=dt;skillTime=Math.max(0,skillTime-dt);if(!flight&&skillTime===0&&Math.random()<dt*.14){skillTime=.8;skillName=['Übersteiger','Körpertäuschung','Roulette','Richtungswechsel'][Math.floor(Math.random()*4)];notify(skillName)}
-for(let j=0;j<players.length;j++){let p=players[j];if(j===owner&&!flight){move(p,dir*49,clamp(p.g.position.z+Math.sin(elapsed*1.8)*3,-27,27),6.1,dt);if(skillTime>0){p.g.rotation.y+=Math.sin(elapsed*12)*.55;p.legs[0].rotation.x=Math.sin(elapsed*13)*.9}}else{let x=p.hx+bp.x*.28,z=p.hz+bp.z*.26;let dist=p.g.position.distanceTo(bp);if(p.team!==carrier.team&&dist<12&&p.i!==0){x=bp.x;z=bp.z}if(flight&&j===flight.target){x=flight.x;z=flight.z}move(p,clamp(x,-49,49),clamp(z,-30,30),p.i===0?3:5.2,dt)}}
-if(flight){flight.t+=dt;let f=clamp(flight.t/flight.d,0,1);bp.set(flight.sx+(flight.x-flight.sx)*f,.24+Math.sin(f*Math.PI)*flight.h,flight.sz+(flight.z-flight.sz)*f);if(f>=1){if(flight.goal){let keeper=players.find(p=>p.team!==carrier.team&&p.i===0);if(Math.random()<.58){owner=players.indexOf(keeper);keeper.g.position.set(dir*49,0,0);flight=null;passTime=2;notify('PARADE!')}else{goals[carrier.team]++;notify('TOR! '+fixture[carrier.team]);reset();owner=carrier.team?6:17}}else{owner=flight.target;flight=null;passTime=0}}}else{bp.copy(carrier.g.position);bp.y=.24;bp.x+=Math.sin(carrier.g.rotation.y)*.65;bp.z+=Math.cos(carrier.g.rotation.y)*.65;
-if(carrier.i!==0&&Math.abs(carrier.g.position.x)>42&&Math.abs(carrier.g.position.z)<19){flight={sx:bp.x,sz:bp.z,x:dir*53,z:(Math.random()-.5)*6,t:0,d:.55,h:1.2,goal:true}}else if(passTime>2.8+Math.random()){let candidates=players.map((p,i)=>({p,i})).filter(o=>o.i!==owner&&o.p.team===carrier.team&&o.p.i!==0);candidates.sort((a,b)=>Math.abs(a.p.g.position.x-carrier.g.position.x-dir*12)-Math.abs(b.p.g.position.x-carrier.g.position.x-dir*12));let target=candidates[Math.floor(Math.random()*Math.min(4,candidates.length))];if(Math.random()<.19){let opp=players.map((p,i)=>({p,i})).filter(o=>o.p.team!==carrier.team).sort((a,b)=>a.p.g.position.distanceTo(bp)-b.p.g.position.distanceTo(bp));target=opp[0]}flight={sx:bp.x,sz:bp.z,x:target.p.g.position.x,z:target.p.g.position.z,target:target.i,t:0,d:.8,h:.6}}}ball.rotation.x+=dt*6;
-if(!history.length||elapsed-history[history.length-1].t>.09){history.push({t:elapsed,b:bp.toArray(),p:players.map(p=>[...p.g.position.toArray(),p.g.rotation.y])});if(history.length>38)history.shift()}
-if(elapsed>=nextEvent&&mode==='play'){incident()}if(elapsed>=180&&!training&&mode==='play')end();
-}
-function cameraUpdate(dt){const r=ref.g.position;let target=new T.Vector3(r.x+Math.sin(yaw)*9,1.65+Math.sin(pitch)*5,r.z-Math.cos(yaw)*9);let pos=first?new T.Vector3(r.x,1.78,r.z):new T.Vector3(r.x-Math.sin(yaw)*5,3.7+pitch*2,r.z+Math.cos(yaw)*5);camera.position.lerp(pos,1-Math.exp(-dt*14));camera.lookAt(target);ref.g.visible=!first}
-function drawMap(){let c=$('map').getContext('2d');c.clearRect(0,0,160,100);c.strokeStyle='#b7d7b0';c.strokeRect(4,4,152,92);c.beginPath();c.moveTo(80,4);c.lineTo(80,96);c.stroke();function dot(p,color,r){c.fillStyle=color;c.beginPath();c.arc(80+p.x*1.4,50+p.z*1.3,r,0,7);c.fill()}players.forEach(p=>dot(p.g.position,p.team?'#ff5367':'#529aff',2));dot(ref.g.position,'#eaff45',3);dot(ball.position,'white',2.5)}
-function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(mode==='play')simulate(dt);if(mode==='scene')sceneStep(dt);if(mode==='replay'){replayIndex+=dt*8;let f=replayFrames[Math.floor(replayIndex)];if(f){ball.position.fromArray(f.b);players.forEach((p,i)=>{p.g.position.fromArray(f.p[i]);p.g.rotation.y=f.p[i][3];p.g.rotation.z=f.p[i][4]||0})}else{let endFrame=replayFrames.at(-1);ball.position.fromArray(endFrame.b);players.forEach((p,i)=>{p.g.position.fromArray(endFrame.p[i]);p.g.rotation.y=endFrame.p[i][3];p.g.rotation.z=endFrame.p[i][4]||0});decide()}}
-if(mode==='menu'){camera.position.set(Math.sin(now*.0001)*65,27,Math.cos(now*.0001)*65);camera.lookAt(0,0,0)}else cameraUpdate(dt);if(mode==='play'||mode==='pending'||mode==='scene'||mode==='replay'){let m=Math.min(90,Math.floor(elapsed/2));$('score').innerHTML=fixture[0]+' '+goals[0]+' : '+goals[1]+' '+fixture[1]+'<br><small>'+String(m).padStart(2,'0')+':'+String(Math.floor(elapsed*30)%60).padStart(2,'0')+'</small>';$('rating').textContent=grade.toFixed(1);drawMap()}if(now>noticeUntil)show('notice',false);renderer.render(scene,camera)}
-reset();requestAnimationFrame(frame);
-$('start').onclick=()=>start();$('training').onclick=()=>start(true);$('back').onclick=()=>{show('result',false);show('menu');mode='menu';career()};$('pause').onclick=()=>{if(mode==='play'){mode='paused';show('menu');$('start').textContent='Fortsetzen';$('start').onclick=()=>{mode='play';show('menu',false);$('start').textContent='Match starten';$('start').onclick=()=>start()}}else if(mode==='pending')decide()};$('settings').onclick=()=>{show('menu',false);show('options')};$('optBack').onclick=()=>{show('options',false);show('menu')};$('quality').onchange=e=>renderer.setPixelRatio(Math.min(devicePixelRatio,Number(e.target.value)));$('wh').onclick=whistle;$('adv').onclick=advantage;$('cam').onclick=()=>first=!first;$('replay').onclick=replay;
-addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='Space')whistle();if(e.code==='KeyE')advantage();if(e.code==='KeyC')first=!first;if(e.code==='KeyV')replay()});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{keys={};joy={x:0,y:0}});
-let stick=$('stick'),knob=$('knob');function stickMove(e){let r=stick.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.36),y=(e.clientY-r.top-r.height/2)/(r.height*.36),l=Math.max(1,Math.hypot(x,y));joy={x:x/l,y:y/l};knob.style.transform='translate('+joy.x*r.width*.34+'px,'+joy.y*r.height*.34+'px)'}stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);stickMove(e)};stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))stickMove(e)};stick.onpointerup=stick.onpointercancel=()=>{joy={x:0,y:0};knob.style.transform='none'};
-let drag=null;renderer.domElement.onpointerdown=e=>{if(mode!=='play'&&mode!=='pending')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)};renderer.domElement.onpointermove=e=>{if(drag?.id!==e.pointerId)return;let s=Number($('sens').value)*.001;yaw-=(e.clientX-drag.x)*s;pitch=clamp(pitch+(e.clientY-drag.y)*s,-.5,.65);drag.x=e.clientX;drag.y=e.clientY};renderer.domElement.onpointerup=renderer.domElement.onpointercancel=()=>drag=null;addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script><script>window.addEventListener('error',e=>{let d=document.getElementById('error');d.style.display='block';d.textContent='Spiel konnte nicht geladen werden: '+(e.message||'Bitte Internet und WebGL prüfen.')});</script></body></html>
+  <div id="settings" class="screen hide">
+    <div class="panel" style="max-width:640px">
+      <div class="tag">Einstellungen</div>
+      <p class="muted" style="margin-bottom:14px">Passe Grafik und Steuerung an.</p>
+      <div class="card">
+        <p>Grafikqualität</p>
+        <p style="margin-top:8px"><select id="qualitySel" style="width:100%;padding:12px;border-radius:12px;background:#101720;color:#fff;border:1px solid rgba(255,255,255,.1)"><option value="1">Performance</option><option value="1.4" selected>Ausgewogen</option><option value="1.8">High</option></select></p>
+        <p style="margin-top:14px">Kameraempfindlichkeit</p>
+        <p style="margin-top:8px"><input id="sensRange" type="range" min="1" max="12" value="5" style="width:100%"></p>
+      </div>
+      <div class="actions"><button id="settingsBack">Zurück</button></div>
+    </div>
+  </div>
+
+  <div id="help" class="screen hide">
+    <div class="panel" style="max-width:760px">
+      <div class="tag">Steuerung & Missionen</div>
+      <div class="card">
+        <strong>Ziel der Schicht</strong>
+        <p class="muted" style="margin-top:8px">Erledige Patrouillen- und Sicherheitsaufgaben, bediene die Schranke, nutze die Kameraüberwachung und reagiere auf verdächtige Autos oder Alarme. Jede erfolgreich abgeschlossene Nacht schaltet eine schwierigere Schicht frei.</p>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <strong>Wichtige Aktionen</strong>
+        <ul class="muted">
+          <li>Mit <b>E</b> bzw. <b>Interagieren</b> Terminals, Schranke und Kontrollpunkte bedienen.</li>
+          <li>Mit <b>F</b> die Taschenlampe ein- und ausschalten.</li>
+          <li>Mit <b>C</b> oder dem CCTV-Button die Kameraansicht öffnen.</li>
+          <li>Halte dich bei Missionen nahe an das markierte Ziel im Minimap-Bereich.</li>
+        </ul>
+      </div>
+      <div class="actions"><button id="helpBack">Zurück</button></div>
+    </div>
+  </div>
+
+  <div id="result" class="screen hide">
+    <div class="panel" style="max-width:720px">
+      <div class="tag">Schichtbericht</div>
+      <strong id="resultTitle">Schicht abgeschlossen</strong>
+      <p id="resultText" class="muted" style="margin-top:10px"></p>
+      <div class="actions"><button id="menuBack" class="primary">Zurück zum Menü</button><button id="restartBtn">Nochmals spielen</button></div>
+    </div>
+  </div>
+
+  <div id="hud" class="hide">
+    <div id="topbar">
+      <div class="glass">
+        <div id="missionTitle">Aktuelle Mission</div>
+        <div id="missionText">Tiefgarage betreten</div>
+        <div id="subText">Begib dich zum ersten Checkpoint.</div>
+      </div>
+      <div class="glass">
+        <div id="statusBox">
+          <div><b id="nightBadge">NACHT 1</b> • <span id="progressText">0 / 5 Aufgaben</span></div>
+          <div style="margin-top:6px">Taschenlampe: <span id="flashStatus">AN</span> • Schranke: <span id="gateStatus">ZU</span></div>
+          <div style="margin-top:4px">Kameras: <span id="camStatus">4 aktiv</span> • Alarm: <span id="alarmStatus">Kein Alarm</span></div>
+        </div>
+      </div>
+      <div class="glass"><b>Bewertung</b><div style="font-size:28px;font-weight:900;margin-top:4px" id="scoreVal">100</div></div>
+    </div>
+    <canvas id="miniMap" width="175" height="118"></canvas>
+    <div id="cross"></div>
+    <div id="notice"></div>
+    <div id="interactHint">E interagieren</div>
+  </div>
+
+  <div id="mobileControls" class="hide">
+    <div id="stickBase"><div class="knob" id="stickKnob"></div></div>
+    <div id="lookBase"><div class="knob" id="lookKnob"></div></div>
+    <button id="flashBtn" class="mBtn">Licht</button>
+    <button id="interactBtn" class="mBtn">E</button>
+    <button id="camBtn" class="mBtn">Kamera</button>
+    <button id="runBtn" class="mBtn">Sprint</button>
+    <button id="cctvBtn" class="mBtn">CCTV</button>
+  </div>
+
+  <div id="cctvOverlay">
+    <div id="cctvInner">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+        <div>
+          <div class="tag" style="margin:0 0 8px 0">Sicherheitskameras</div>
+          <p class="muted">Live-Feeds aus der Tiefgarage. Beobachte Eingänge, Schranke und verdächtige Zonen.</p>
+        </div>
+        <div class="actions" style="margin-top:0"><button id="closeCCTV">Schliessen</button></div>
+      </div>
+      <div id="cctvGrid">
+        <div class="feed"><div class="feedLabel">CAM 01 • Einfahrt</div><canvas id="cam1"></canvas></div>
+        <div class="feed"><div class="feedLabel">CAM 02 • Mittelgang</div><canvas id="cam2"></canvas></div>
+        <div class="feed"><div class="feedLabel">CAM 03 • Schranke</div><canvas id="cam3"></canvas></div>
+        <div class="feed"><div class="feedLabel">CAM 04 • Servicebereich</div><canvas id="cam4"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+    const $ = id => document.getElementById(id);
+    const mobile = matchMedia('(pointer:coarse)').matches;
+    const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+    const dist2 = (a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+
+    let save = {bestNight:1,bestScore:0,shiftsDone:0,unlockedNight:1};
+    try{ save = {...save,...JSON.parse(localStorage.getItem('night-parking-save-v1')||'{}')}; }catch{}
+    function persist(){ try{ localStorage.setItem('night-parking-save-v1',JSON.stringify(save)); }catch{} }
+    function refreshMenuStats(){ $('bestNight').textContent = save.bestNight; $('bestScore').textContent = save.bestScore; $('shiftsDone').textContent = save.shiftsDone; $('saveText').textContent = 'Lokaler Spielstand aktiv • Freigeschaltet bis Nacht '+save.unlockedNight; }
+    refreshMenuStats();
+
+    // Scene
+    const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.4));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.prepend(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x090d12);
+    scene.fog = new THREE.Fog(0x090d12, 25, 90);
+    const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 160);
+
+    const hemi = new THREE.HemisphereLight(0xaec5df, 0x141515, 0.35);
+    scene.add(hemi);
+    const ambient = new THREE.AmbientLight(0x8ca4b8, 0.26);
+    scene.add(ambient);
+
+    const flashlight = new THREE.SpotLight(0xf2f6ff, 2.1, 28, Math.PI/7, 0.35, 1.4);
+    flashlight.position.set(0,1.55,0);
+    flashlight.target.position.set(0,1.55,-1);
+    camera.add(flashlight); camera.add(flashlight.target); scene.add(camera);
+
+    // Materials and textures
+    function makeNoiseTexture(c1='#717171', c2='#505050', size=256, strength=0.16){
+      const cnv = document.createElement('canvas'); cnv.width=cnv.height=size; const ctx = cnv.getContext('2d');
+      ctx.fillStyle = c1; ctx.fillRect(0,0,size,size);
+      for(let i=0;i<5500;i++){
+        const x=Math.random()*size, y=Math.random()*size;
+        const a = Math.random()*strength;
+        ctx.fillStyle = `rgba(${parseInt(c2.slice(1,3),16)},${parseInt(c2.slice(3,5),16)},${parseInt(c2.slice(5,7),16)},${a})`;
+        ctx.fillRect(x,y,1,1+Math.random()*2);
+      }
+      const t = new THREE.CanvasTexture(cnv); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t;
+    }
+    const concreteTex = makeNoiseTexture('#696d72','#2f3438',512,0.2); concreteTex.repeat.set(14,28);
+    const wallTex = makeNoiseTexture('#8a8d90','#55595e',512,0.12); wallTex.repeat.set(10,4);
+    const floorMat = new THREE.MeshStandardMaterial({color:0x3f454a, map:concreteTex, roughness:0.98, metalness:0.03});
+    const wallMat = new THREE.MeshStandardMaterial({color:0x7c8288, map:wallTex, roughness:0.98, metalness:0.02});
+    const darkMat = new THREE.MeshStandardMaterial({color:0x1a1f24, roughness:0.85, metalness:0.05});
+    const yellowMat = new THREE.MeshStandardMaterial({color:0xf2d059, roughness:0.7});
+    const glassMat = new THREE.MeshStandardMaterial({color:0xb9d7ff, emissive:0x14243e, transparent:true, opacity:0.28, roughness:0.12, metalness:0.2});
+
+    const colliders = [];
+    const interactables = [];
+    const dynamicLights = [];
+    const markers = [];
+
+    function addBox(w,h,d,mat,x,y,z,parent=scene){
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); parent.add(m); return m;
+    }
+    function addCollider(x,z,w,d){ colliders.push({x,z,w,d}); }
+    function withinRect(p,r){ return p.x > r.x-r.w/2 && p.x < r.x+r.w/2 && p.z > r.z-r.d/2 && p.z < r.z+r.d/2; }
+
+    // Garage layout
+    addBox(58,0.2,118,floorMat,0,-0.1,0);
+    const ceiling = addBox(58,0.26,118,new THREE.MeshStandardMaterial({color:0x565d64, roughness:0.95}),0,4.2,0);
+    const sideL = addBox(0.8,4.4,118,wallMat,-29,2.1,0); const sideR = addBox(0.8,4.4,118,wallMat,29,2.1,0);
+    const backW = addBox(58,4.4,0.8,wallMat,0,2.1,-59); const frontW1 = addBox(21,4.4,0.8,wallMat,-18.5,2.1,59); const frontW2 = addBox(22,4.4,0.8,wallMat,18,2.1,59);
+    addCollider(-29,0,.8,118); addCollider(29,0,.8,118); addCollider(0,-59,58,.8); addCollider(-18.5,59,21,.8); addCollider(18,59,22,.8);
+
+    // Ramp/eingang opening
+    const ramp = addBox(14,0.26,18,new THREE.MeshStandardMaterial({color:0x4a5056, roughness:.9}),0,0.02,50);
+    ramp.rotation.x = -0.1;
+
+    // Lines and parking bays
+    const lineMat = new THREE.MeshStandardMaterial({color:0xe2e5d8, roughness:0.85});
+    const yellowLine = new THREE.MeshStandardMaterial({color:0xeab63b, roughness:0.8});
+    for(let z=-46; z<=42; z+=22){
+      for(let x=-20; x<=20; x+=10){
+        addBox(8,0.01,0.15,lineMat,x,0.02,z-4);
+        addBox(8,0.01,0.15,lineMat,x,0.02,z+4);
+        addBox(0.15,0.01,8,lineMat,x-4,0.02,z);
+        addBox(0.15,0.01,8,lineMat,x+4,0.02,z);
+      }
+    }
+    addBox(0.2,0.01,102,yellowLine,0,0.02,-4);
+    addBox(40,0.01,0.25,yellowLine,0,0.02,47);
+
+    // Pillars
+    const pillarPositions = [];
+    for(let z=-42; z<=34; z+=19){
+      for(let x=-18; x<=18; x+=12){
+        pillarPositions.push({x,z});
+        addBox(1.8,4.1,1.8,new THREE.MeshStandardMaterial({color:0x8b9095, roughness:.95}),x,2.02,z);
+        addBox(2.2,1.1,2.2,new THREE.MeshStandardMaterial({color:0xf4c857, roughness:.8}),x,0.55,z);
+        addCollider(x,z,2.1,2.1);
+      }
+    }
+
+    // Lamps
+    const lamps = [];
+    function createLamp(x,z){
+      addBox(1.8,0.07,0.6,darkMat,x,4.02,z);
+      const lamp = new THREE.PointLight(0xdbe7ff, 1.1, 18, 2);
+      lamp.position.set(x,3.85,z); scene.add(lamp); dynamicLights.push(lamp); lamps.push(lamp);
+      const glow = addBox(1.4,0.03,0.35,new THREE.MeshStandardMaterial({color:0xf0f4ff,emissive:0xaec4ff,emissiveIntensity:1.2}),x,3.94,z);
+      glow.userData.light = lamp;
+    }
+    for(let z=-48; z<=42; z+=18){ createLamp(-14,z); createLamp(14,z); }
+
+    // Office / control room
+    const office = new THREE.Group(); scene.add(office);
+    const officeX=-20, officeZ=53;
+    addBox(11,3.1,8, new THREE.MeshStandardMaterial({color:0x474d54,roughness:.96}), officeX,1.55,officeZ,office);
+    const officeWindow = addBox(3.8,1.6,0.08, glassMat, officeX,1.95, officeZ-4.01, office);
+    const officeDoor = addBox(1.4,2.4,0.12,new THREE.MeshStandardMaterial({color:0x2a323b,roughness:.75}), officeX+4.1,1.2,officeZ-4.01,office);
+    addCollider(officeX,officeZ,11,8);
+    // hack entrance hole by using no collision in doorway area
+
+    // Barrier gate area
+    addBox(4,0.3,7,darkMat,9,0.14,53);
+    const gatePost = addBox(0.45,1.1,0.45,new THREE.MeshStandardMaterial({color:0xf4f4f4,roughness:.7}),12.8,.55,52.6);
+    const gateArmPivot = new THREE.Group(); gateArmPivot.position.set(12.8,1.05,52.6); scene.add(gateArmPivot);
+    const gateArm = addBox(6,0.13,0.18,new THREE.MeshStandardMaterial({color:0xed6464,roughness:.65}),3,0,0,gateArmPivot);
+    gateArmPivot.rotation.z = 0;
+
+    // Decorative vehicles
+    const carBodies = [];
+    function createCar(x,z,color=0x4662d9,dir=0,label=''){
+      const g = new THREE.Group(); scene.add(g); g.position.set(x,0,z); g.rotation.y = dir;
+      const body = addBox(2.8,0.8,5.2,new THREE.MeshStandardMaterial({color,roughness:.35,metalness:.25}),0,0.9,0,g);
+      addBox(2.3,0.75,2.3,new THREE.MeshStandardMaterial({color:0x1b1f27,roughness:.18,metalness:.2}),0,1.45,-0.15,g);
+      addBox(0.32,0.6,0.32,yellowMat,-1.25,0.62,2.25,g); addBox(0.32,0.6,0.32,yellowMat,1.25,0.62,2.25,g);
+      const rearMat = new THREE.MeshStandardMaterial({color:0xda4343,emissive:0x370808,emissiveIntensity:1.2});
+      addBox(0.32,0.3,0.32,rearMat,-1.15,0.62,-2.35,g); addBox(0.32,0.3,0.32,rearMat,1.15,0.62,-2.35,g);
+      const tireMat = new THREE.MeshStandardMaterial({color:0x111214,roughness:.94});
+      const wheelGeo = new THREE.CylinderGeometry(0.48,0.48,0.34,18);
+      [[-1.35,0.45,-1.55],[1.35,0.45,-1.55],[-1.35,0.45,1.55],[1.35,0.45,1.55]].forEach(([wx,wy,wz])=>{const w=new THREE.Mesh(wheelGeo,tireMat);w.rotation.z=Math.PI/2;w.position.set(wx,wy,wz);g.add(w);});
+      const plate = addBox(1.2,0.25,0.03,new THREE.MeshStandardMaterial({color:0xf3f3f3}),0,0.72,-2.63,g);
+      const bodyGlow = new THREE.PointLight(0xff3a32,0.28,5,2); bodyGlow.position.set(0,0.92,-2.5); g.add(bodyGlow);
+      g.userData = {body,label,plate};
+      carBodies.push(g); return g;
+    }
+    [
+      [-15,-42,0x4068d4,Math.PI],[-5,-42,0x9c9c9c,Math.PI],[7,-42,0x171717,Math.PI],[18,-42,0xe1e1e1,Math.PI],
+      [-19,-22,0xd26932,0],[-7,-22,0x5f6871,0],[17,-22,0xc63d48,0],
+      [-18,-2,0x2f7b56,Math.PI],[-6,-2,0xf3f3f3,Math.PI],[18,-2,0x38424b,Math.PI],
+      [-18,18,0xa4b0ba,0],[-8,18,0x3f69ce,0],[6,18,0x141618,0],[18,18,0xededed,0],
+      [-20,38,0x2c2f35,Math.PI],[-8,38,0x7a7c8a,Math.PI],[8,38,0x5a1f6e,Math.PI]
+    ].forEach(c=>createCar(...c));
+
+    // Patrol markers / interactables
+    function createMarker(name,x,z,color=0x4fc3ff){
+      const group = new THREE.Group(); scene.add(group); group.position.set(x,0,z);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2,0.08,10,40), new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:0.5}));
+      ring.rotation.x = Math.PI/2; ring.position.y = 0.05; group.add(ring);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.42,2.6,18,1,true), new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1,transparent:true,opacity:0.25,side:THREE.DoubleSide}));
+      beam.position.y = 1.3; group.add(beam);
+      group.userData={name}; markers.push(group); return group;
+    }
+    const checkpoints = {
+      patrolA: createMarker('Patrol A', -17, -44, 0x48b8ff),
+      patrolB: createMarker('Patrol B', 17, -16, 0x48b8ff),
+      patrolC: createMarker('Patrol C', -18, 20, 0x48b8ff),
+      office: createMarker('Office', -16, 49, 0x77e074),
+      gate: createMarker('Gate', 10.5, 51, 0xf0ca4f),
+      lamp: createMarker('Lamp', 14, -2, 0xf39e54),
+      suspicious: createMarker('Suspicious Vehicle', 6, 18, 0xe45766),
+      service: createMarker('Service Area', 18, 36, 0x76f5d1)
+    };
+
+    // Control terminal
+    const terminal = addBox(1.4,1.1,0.8,new THREE.MeshStandardMaterial({color:0x1d242b,roughness:.55,metalness:.25}), -14.8,0.7,50.6);
+    addBox(1.1,0.05,0.55,new THREE.MeshStandardMaterial({color:0x7be3ff,emissive:0x3ea8ff,emissiveIntensity:1.4}), -14.8,1.15,50.6);
+    interactables.push({name:'Sicherheitskonsole', position:new THREE.Vector3(-14.8,0,49.7), radius:1.8, action:'terminal'});
+    interactables.push({name:'Schranke', position:new THREE.Vector3(10.5,0,52), radius:2.2, action:'gate'});
+    interactables.push({name:'Kontrollpunkt A', position:new THREE.Vector3(-17,0,-44), radius:1.6, action:'patrolA'});
+    interactables.push({name:'Kontrollpunkt B', position:new THREE.Vector3(17,0,-16), radius:1.6, action:'patrolB'});
+    interactables.push({name:'Kontrollpunkt C', position:new THREE.Vector3(-18,0,20), radius:1.6, action:'patrolC'});
+    interactables.push({name:'Defekte Lampe', position:new THREE.Vector3(14,0,-2), radius:1.8, action:'lamp'});
+    interactables.push({name:'Verdächtiges Fahrzeug', position:new THREE.Vector3(6,0,18), radius:2.6, action:'vehicle'});
+    interactables.push({name:'Servicepanel', position:new THREE.Vector3(18,0,36), radius:1.8, action:'service'});
+
+    // suspicious van added later
+    const suspiciousCar = createCar(6,18,0x0d0f11,0,'VAN');
+    suspiciousCar.visible = false;
+    suspiciousCar.scale.set(1.1,1,1.1);
+
+    // CCTV setup
+    function makeCamCtx(id){ const c=$(id), ctx=c.getContext('2d'); c.width=480; c.height=300; return {c,ctx}; }
+    const camFeeds = [makeCamCtx('cam1'),makeCamCtx('cam2'),makeCamCtx('cam3'),makeCamCtx('cam4')];
+
+    // Player
+    const player = {
+      pos: new THREE.Vector3(0,1.65,54),
+      vel: new THREE.Vector3(),
+      yaw: Math.PI,
+      pitch: -0.02,
+      height: 1.65,
+      speed: 0.09,
+      sprint: false,
+      flashlight: true,
+      firstPerson: true
+    };
+    let moveStick = {x:0,y:0}, lookStick={x:0,y:0}, pointerLook = null;
+    const keys = {};
+    let gateOpen = false, cctvOpen = false, activeHint = null, gameState = 'menu';
+    let noticeTimer = 0;
+    let currentNight = 1;
+    let score = 100;
+    let tasks = [];
+    let currentTaskIndex = 0;
+    let missionExtra = '';
+    let alarmMode = 'Kein Alarm';
+    let flickerTimer = 0;
+    let serviceDoorOpen = false;
+    let selectedInteractable = null;
+
+    function showNotice(text, seconds=2.8){ $('notice').textContent=text; $('notice').classList.add('show'); noticeTimer = performance.now()+seconds*1000; }
+    function setMission(title, subtitle=''){ $('missionText').textContent = title; $('subText').textContent = subtitle; }
+    function updateStatus(){
+      $('nightBadge').textContent = 'NACHT '+currentNight;
+      $('progressText').textContent = `${Math.min(currentTaskIndex,tasks.length)} / ${tasks.length} Aufgaben`;
+      $('flashStatus').textContent = player.flashlight ? 'AN' : 'AUS';
+      $('gateStatus').textContent = gateOpen ? 'OFFEN' : 'ZU';
+      $('camStatus').textContent = '4 aktiv';
+      $('alarmStatus').textContent = alarmMode;
+      $('scoreVal').textContent = Math.max(0,Math.round(score));
+      const t = tasks[currentTaskIndex];
+      if(t) setMission(t.title, t.desc + (missionExtra ? ' • '+missionExtra : ''));
+      else setMission('Alle Aufgaben abgeschlossen', 'Begib dich zurück zum Menü.');
+    }
+
+    function nightTasks(night){
+      const common = [
+        {id:'patrolA', title:'Kontrollpunkt A prüfen', desc:'Gehe zum hinteren linken Bereich und bestätige die Patrouille.', marker:checkpoints.patrolA},
+        {id:'terminal', title:'Sicherheitskonsole prüfen', desc:'Melde dich an der Konsole im Kontrollraum an.', marker:checkpoints.office},
+        {id:'gate', title:'Schranke bedienen', desc:'Öffne die Schranke für ein ankommendes Fahrzeug.', marker:checkpoints.gate}
+      ];
+      if(night===1) return [...common,
+        {id:'lamp', title:'Defekte Lampe kontrollieren', desc:'Untersuche die flackernde Lampe im Mittelgang.', marker:checkpoints.lamp},
+        {id:'patrolC', title:'Letzte Patrouille', desc:'Bestätige den Kontrollpunkt im östlichen Bereich.', marker:checkpoints.patrolC}
+      ];
+      if(night===2) return [...common,
+        {id:'cctv', title:'CCTV checken', desc:'Öffne die Kameras und beobachte die Garage.', marker:checkpoints.office},
+        {id:'vehicle', title:'Verdächtiges Fahrzeug untersuchen', desc:'Ein schwarzer Van ist auffällig geparkt. Kontrolliere ihn mit der Taschenlampe.', marker:checkpoints.suspicious},
+        {id:'service', title:'Servicealarm quittieren', desc:'Überprüfe das Servicepanel im hinteren Bereich.', marker:checkpoints.service}
+      ];
+      return [
+        {id:'terminal', title:'Schicht übernehmen', desc:'Melde dich an der Sicherheitskonsole an.', marker:checkpoints.office},
+        {id:'patrolB', title:'Mittelgang prüfen', desc:'Bestätige den Kontrollpunkt im Mittelgang.', marker:checkpoints.patrolB},
+        {id:'cctv', title:'Kameras überwachen', desc:'Kontrolliere alle Kameraansichten.', marker:checkpoints.office},
+        {id:'gate', title:'Späte Einfahrt freigeben', desc:'Öffne die Schranke für einen VIP-Gast.', marker:checkpoints.gate},
+        {id:'vehicle', title:'Verdächtigen Van prüfen', desc:'Kontrolliere Kennzeichen und Innenraum des schwarzen Vans.', marker:checkpoints.suspicious},
+        {id:'lamp', title:'Stromproblem lokalisieren', desc:'Eine Lampe flackert erneut. Kontrolliere den Bereich.', marker:checkpoints.lamp},
+        {id:'service', title:'Notrufpanel prüfen', desc:'Untersuche den Servicebereich und setze den Alarm zurück.', marker:checkpoints.service},
+        {id:'patrolA', title:'Abschlussrunde', desc:'Letzte Patrouille im hinteren Garagenbereich.', marker:checkpoints.patrolA}
+      ];
+    }
+
+    function startNight(night=1){
+      currentNight = clamp(night,1,3);
+      tasks = nightTasks(currentNight); currentTaskIndex = 0; missionExtra=''; score=100; alarmMode='Kein Alarm';
+      player.pos.set(0,1.65,54); player.yaw = Math.PI; player.pitch=-0.02; gateOpen=false; gateArmPivot.rotation.z=0; player.flashlight=true;
+      suspiciousCar.visible = currentNight>=2; suspiciousCar.position.set(6,0,18);
+      cctvOpen=false; $('cctvOverlay').style.display='none';
+      gameState = 'play'; showScreen(null); $('hud').classList.remove('hide'); if(mobile) $('mobileControls').classList.remove('hide');
+      showNotice('Schicht gestartet • Nacht '+currentNight, 2.4);
+      updateStatus();
+    }
+
+    function finishNight(){
+      gameState = 'result'; $('hud').classList.add('hide'); $('mobileControls').classList.add('hide');
+      const rounded = Math.max(0,Math.round(score));
+      save.bestNight = Math.max(save.bestNight, currentNight);
+      save.bestScore = Math.max(save.bestScore, rounded);
+      save.shiftsDone += 1;
+      save.unlockedNight = Math.max(save.unlockedNight, Math.min(3, currentNight+1));
+      persist(); refreshMenuStats();
+      $('resultTitle').textContent = 'Schicht abgeschlossen';
+      $('resultText').innerHTML = `Du hast Nacht ${currentNight} abgeschlossen.<br><br>Bewertung: <b>${rounded}</b><br>Erledigte Aufgaben: <b>${tasks.length}</b><br><br>Hinweis: Diese Version ist eine hochwertige erste spielbare Browser-Alpha mit prozeduralen Modellen und vereinfachter KI.`;
+      showScreen('result');
+    }
+
+    function showScreen(name){
+      ['menu','settings','help','result'].forEach(id=>$(id).classList.add('hide'));
+      if(name) $(name).classList.remove('hide');
+    }
+
+    function nextTask(){
+      currentTaskIndex++;
+      missionExtra='';
+      if(currentTaskIndex>=tasks.length){ showNotice('Alle Aufgaben abgeschlossen!',2.4); setTimeout(finishNight, 900); }
+      updateStatus();
+    }
+
+    function handleTaskAction(action){
+      const task = tasks[currentTaskIndex];
+      if(!task) return;
+      if(action !== task.id){ showNotice('Das ist momentan nicht deine aktuelle Aufgabe.', 2); score = Math.max(0, score - 1); updateStatus(); return; }
+      if(action==='gate'){
+        gateOpen = !gateOpen; gateArmPivot.rotation.z = gateOpen ? -Math.PI/2 : 0;
+        showNotice(gateOpen ? 'Schranke geöffnet' : 'Schranke geschlossen');
+        if(gateOpen){ nextTask(); }
+      } else if(action==='terminal'){
+        showNotice('Sicherheitskonsole bestätigt'); nextTask();
+      } else if(action==='cctv'){
+        openCCTV(); missionExtra = 'Kameraansichten aktiv'; updateStatus();
+      } else if(action==='lamp'){
+        flickerTimer = 0; if(lamps[6]) lamps[6].intensity = 1.1; showNotice('Lampe kontrolliert – kein weiterer Defekt gefunden'); nextTask();
+      } else if(action==='vehicle'){
+        if(!player.flashlight){ showNotice('Nutze die Taschenlampe für eine genaue Kontrolle.', 2.4); return; }
+        showNotice('Verdächtiges Fahrzeug untersucht – Kennzeichen unauffällig'); nextTask();
+      } else if(action==='service'){
+        alarmMode = 'Quittiert'; showNotice('Servicealarm zurückgesetzt'); nextTask();
+      } else if(action.startsWith('patrol')){
+        showNotice('Kontrollpunkt bestätigt'); nextTask();
+      }
+      updateStatus();
+    }
+
+    function openCCTV(){ cctvOpen=true; $('cctvOverlay').style.display='grid'; if(tasks[currentTaskIndex]?.id==='cctv'){ showNotice('Kameraüberwachung erfolgreich', 2.2); nextTask(); } }
+    function closeCCTV(){ cctvOpen=false; $('cctvOverlay').style.display='none'; }
+
+    function toggleFlash(){ player.flashlight = !player.flashlight; flashlight.visible = player.flashlight; updateStatus(); }
+
+    function interact(){
+      if(gameState!=='play') return;
+      if(selectedInteractable) handleTaskAction(selectedInteractable.action);
+      else showNotice('Nichts zum Interagieren in Reichweite.',1.6);
+    }
+
+    // Input
+    $('startBtn').onclick = ()=>startNight(Math.min(save.unlockedNight,3));
+    $('settingsBtn').onclick = ()=>showScreen('settings');
+    $('settingsBack').onclick = ()=>showScreen('menu');
+    $('howBtn').onclick = ()=>showScreen('help');
+    $('helpBack').onclick = ()=>showScreen('menu');
+    $('menuBack').onclick = ()=>{ showScreen('menu'); gameState='menu'; };
+    $('restartBtn').onclick = ()=>startNight(currentNight);
+    $('closeCCTV').onclick = closeCCTV;
+    $('flashBtn').onclick = toggleFlash;
+    $('interactBtn').onclick = interact;
+    $('camBtn').onclick = ()=>player.firstPerson = !player.firstPerson;
+    $('cctvBtn').onclick = ()=> cctvOpen ? closeCCTV() : openCCTV();
+    $('runBtn').onpointerdown = ()=> player.sprint = true;
+    $('runBtn').onpointerup = $('runBtn').onpointercancel = ()=> player.sprint = false;
+
+    addEventListener('keydown', e=>{
+      keys[e.code]=true;
+      if(e.repeat) return;
+      if(e.code==='KeyF') toggleFlash();
+      if(e.code==='KeyE') interact();
+      if(e.code==='KeyC') cctvOpen ? closeCCTV() : openCCTV();
+      if(e.code==='KeyV') player.firstPerson = !player.firstPerson;
+      if(e.code==='Escape' && cctvOpen) closeCCTV();
+    });
+    addEventListener('keyup', e=> keys[e.code]=false);
+    addEventListener('blur', ()=>{ for(const k in keys) delete keys[k]; moveStick={x:0,y:0}; lookStick={x:0,y:0}; player.sprint=false; });
+
+    function setupVirtualStick(base, knob, cb){
+      let pid=null, rect=null;
+      const reset = ()=>{ pid=null; cb(0,0); knob.style.transform='translate(-50%,-50%)'; };
+      const move = e=>{
+        if(pid!==e.pointerId) return;
+        rect ||= base.getBoundingClientRect();
+        let x=(e.clientX-(rect.left+rect.width/2))/(rect.width*0.33);
+        let y=(e.clientY-(rect.top+rect.height/2))/(rect.height*0.33);
+        const len=Math.hypot(x,y)||1; if(len>1){x/=len; y/=len;}
+        knob.style.transform=`translate(calc(-50% + ${x*34}px),calc(-50% + ${y*34}px))`;
+        cb(x,y);
+      };
+      base.onpointerdown=e=>{ pid=e.pointerId; rect=base.getBoundingClientRect(); base.setPointerCapture(pid); move(e); };
+      base.onpointermove=move; base.onpointerup=base.onpointercancel=reset;
+    }
+    setupVirtualStick($('stickBase'), $('stickKnob'), (x,y)=>moveStick={x,y});
+    setupVirtualStick($('lookBase'), $('lookKnob'), (x,y)=>lookStick={x,y});
+
+    renderer.domElement.onpointerdown = e=>{ if(gameState!=='play' || mobile) return; pointerLook={id:e.pointerId,x:e.clientX,y:e.clientY}; renderer.domElement.setPointerCapture(e.pointerId); };
+    renderer.domElement.onpointermove = e=>{
+      if(!pointerLook || pointerLook.id!==e.pointerId || gameState!=='play' || mobile) return;
+      const sens = Number($('sensRange').value)*0.0026;
+      player.yaw -= (e.clientX-pointerLook.x)*sens;
+      player.pitch = clamp(player.pitch-(e.clientY-pointerLook.y)*sens, -1.15, 1.1);
+      pointerLook.x=e.clientX; pointerLook.y=e.clientY;
+    };
+    renderer.domElement.onpointerup = renderer.domElement.onpointercancel = ()=>pointerLook=null;
+
+    function tryMove(nx,nz){
+      const pad = 0.55;
+      if(nx < -27.8 || nx > 27.8 || nz < -57.8 || nz > 57.8) return false;
+      // front opening for ramp
+      if(nz>56.5 && Math.abs(nx)<7.2) return true;
+      for(const r of colliders){
+        // allow office door gap
+        if(r===undefined) continue;
+        if(r.x===officeX && r.z===officeZ){
+          if(nx > officeX-5.5-pad && nx < officeX+5.5+pad && nz > officeZ-4-pad && nz < officeZ+4+pad){
+            const inDoor = nx > officeX+2.9 && nx < officeX+5.2 && nz < officeZ-3.5;
+            if(!inDoor) return false;
+          }
+        } else if(nx > r.x-r.w/2-pad && nx < r.x+r.w/2+pad && nz > r.z-r.d/2-pad && nz < r.z+r.d/2+pad) return false;
+      }
+      return true;
+    }
+
+    function nearestInteractable(){
+      let best=null, bestD=1e9; const p = player.pos;
+      for(const i of interactables){
+        const d = Math.hypot(i.position.x-p.x, i.position.z-p.z);
+        if(d < i.radius && d < bestD){ best = i; bestD = d; }
+      }
+      return best;
+    }
+
+    function updatePlayer(dt){
+      const inputX = (keys['KeyD']?1:0) - (keys['KeyA']?1:0) + moveStick.x;
+      const inputY = (keys['KeyW']?1:0) - (keys['KeyS']?1:0) - moveStick.y;
+      const vec = new THREE.Vector3(inputX,0,-inputY);
+      if(vec.length()>1) vec.normalize();
+      const speed = (keys['ShiftLeft']||keys['ShiftRight']||player.sprint ? 7.2 : 4.2) * dt;
+      vec.applyAxisAngle(new THREE.Vector3(0,1,0), player.yaw);
+      const nx = player.pos.x + vec.x * speed;
+      const nz = player.pos.z + vec.z * speed;
+      if(tryMove(nx, player.pos.z)) player.pos.x = nx;
+      if(tryMove(player.pos.x, nz)) player.pos.z = nz;
+
+      if(Math.abs(lookStick.x) > 0.02 || Math.abs(lookStick.y) > 0.02){
+        const sens = Number($('sensRange').value)*0.035*dt;
+        player.yaw -= lookStick.x * sens * 2.4;
+        player.pitch = clamp(player.pitch + lookStick.y * sens * 1.7, -1.15, 1.1);
+      }
+
+      camera.position.copy(player.pos);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = player.yaw;
+      camera.rotation.x = player.pitch;
+
+      if(!player.firstPerson){
+        const behind = new THREE.Vector3(0,1.3,4.4).applyAxisAngle(new THREE.Vector3(0,1,0), player.yaw);
+        camera.position.set(player.pos.x+behind.x, player.pos.y+1.2, player.pos.z+behind.z);
+        camera.lookAt(player.pos.x, player.pos.y+0.7, player.pos.z);
+      }
+
+      selectedInteractable = nearestInteractable();
+      $('interactHint').classList.toggle('show', !!selectedInteractable);
+      if(selectedInteractable) $('interactHint').textContent = `${mobile?'Button':'E'} • ${selectedInteractable.name}`;
+    }
+
+    function tickWorld(dt, time){
+      // mission world states
+      const t = tasks[currentTaskIndex];
+      markers.forEach(m=>m.visible=false);
+      if(t?.marker) t.marker.visible=true;
+      markers.forEach((m,idx)=>{ if(m.visible){ m.rotation.y += dt*0.7; m.children[0].rotation.z += dt*1.2; m.children[1].material.opacity = 0.18 + Math.sin(time*0.003+idx)*0.07; } });
+
+      if((t?.id==='lamp') || currentNight>=2){
+        flickerTimer += dt;
+        const lamp = lamps[6];
+        if(lamp) lamp.intensity = 0.35 + (Math.sin(flickerTimer*17)>0.2 ? 0.9 : 0.05);
+      }
+      if(t?.id==='service') alarmMode = 'Servicealarm';
+      if(t?.id==='vehicle') alarmMode = 'Verdächtiges Fahrzeug';
+      if(!t) alarmMode = 'Kein Alarm';
+
+      // task auto complete for cctv when open maybe handled in openCCTV
+      if(t && t.id.startsWith('patrol')){
+        const marker = checkpoints[t.id];
+        if(marker && dist2(player.pos, marker.position) < 1.3) handleTaskAction(t.id);
+      }
+      if(t?.id==='gate' && !gateOpen){ missionExtra='Warte bei der Schranke'; }
+      else missionExtra='';
+
+      // score slight penalty if too long near end? Keep simple
+      score = Math.max(0, score - dt*0.07);
+      updateStatus();
+    }
+
+    function drawMiniMap(){
+      const c = $('miniMap'), ctx = c.getContext('2d');
+      const W=c.width,H=c.height; ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = '#0b0f14'; ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle = '#3a4452'; ctx.lineWidth=2; ctx.strokeRect(5,5,W-10,H-10);
+      const sx = x => W/2 + x*2.4; const sz = z => H/2 + z*0.82;
+      ctx.strokeStyle = '#71839a'; ctx.strokeRect(sx(-28), sz(-58), 56*2.4, 116*0.82);
+      ctx.fillStyle = '#f1d370'; ctx.fillRect(sx(8), sz(47), 12, 10);
+      // cars
+      carBodies.forEach(car=>{ if(!car.visible) return; ctx.fillStyle='#748495'; ctx.fillRect(sx(car.position.x)-3, sz(car.position.z)-6, 6, 12); });
+      // objective
+      const t = tasks[currentTaskIndex];
+      if(t?.marker){ ctx.fillStyle = '#49c0ff'; ctx.beginPath(); ctx.arc(sx(t.marker.position.x), sz(t.marker.position.z), 5, 0, Math.PI*2); ctx.fill(); }
+      // player
+      ctx.save(); ctx.translate(sx(player.pos.x), sz(player.pos.z)); ctx.rotate(-player.yaw); ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.moveTo(0,-7); ctx.lineTo(4,6); ctx.lineTo(-4,6); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+
+    function drawCCTV(){
+      const cams = [
+        {label:'ENTRY', x:0,z:50, scale:1.0, color:'#6ad7ff'},
+        {label:'MID', x:0,z:-6, scale:1.0, color:'#d7f3ff'},
+        {label:'GATE', x:11,z:52, scale:1.1, color:'#ffd67e'},
+        {label:'SERV', x:18,z:36, scale:1.0, color:'#8ff6cb'}
+      ];
+      camFeeds.forEach((feed,idx)=>{
+        const ctx=feed.ctx, w=feed.c.width, h=feed.c.height, cam=cams[idx];
+        ctx.fillStyle = '#121820'; ctx.fillRect(0,0,w,h);
+        const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,'#1d2733'); g.addColorStop(1,'#0b1016'); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+        ctx.strokeStyle='rgba(255,255,255,.06)'; for(let x=0;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();} for(let y=0;y<h;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+        // simplistic top down feed
+        const cx = w/2, cz = h/2;
+        ctx.fillStyle='#2a313b'; ctx.fillRect(18,22,w-36,h-44);
+        pillarPositions.forEach(p=>{ const px=cx+(p.x-cam.x)*cam.scale*5.3, pz=cz+(p.z-cam.z)*cam.scale*2.4; ctx.fillStyle='#8d9398'; ctx.fillRect(px-4,pz-4,8,8); });
+        carBodies.forEach(car=>{ if(!car.visible) return; const px=cx+(car.position.x-cam.x)*cam.scale*5.3, pz=cz+(car.position.z-cam.z)*cam.scale*2.4; ctx.fillStyle = car===suspiciousCar ? '#db5061' : '#9099a4'; ctx.fillRect(px-6,pz-10,12,20); });
+        const px=cx+(player.pos.x-cam.x)*cam.scale*5.3, pz=cz+(player.pos.z-cam.z)*cam.scale*2.4; ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(px,pz,4,0,7); ctx.fill();
+        if(tasks[currentTaskIndex]?.id==='vehicle' && idx===1){ ctx.strokeStyle='#ff6370'; ctx.lineWidth=3; const vx=cx+(suspiciousCar.position.x-cam.x)*cam.scale*5.3, vz=cz+(suspiciousCar.position.z-cam.z)*cam.scale*2.4; ctx.strokeRect(vx-12,vz-18,24,36); }
+        ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,h-26,w,26); ctx.fillStyle='#9fe2ff'; ctx.font='12px system-ui'; ctx.fillText('LIVE '+cam.label+'  ' + new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit',second:'2-digit'}), 12,h-9);
+      });
+    }
+
+    function animate(time){
+      requestAnimationFrame(animate);
+      const now = performance.now();
+      const dt = Math.min(0.032, (animate.last ? (time-animate.last)/1000 : 0.016)); animate.last = time;
+      if(gameState==='play' && !cctvOpen){ updatePlayer(dt); tickWorld(dt, time); }
+      drawMiniMap(); drawCCTV();
+      if(noticeTimer && now>noticeTimer){ $('notice').classList.remove('show'); noticeTimer=0; }
+      flashlight.visible = player.flashlight;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, Number($('qualitySel').value)));
+      renderer.render(scene,camera);
+    }
+
+    addEventListener('resize', ()=>{ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); });
+    showScreen('menu'); $('hud').classList.add('hide'); $('mobileControls').classList.add('hide');
+    startNight.preview = false;
+    updateStatus();
+    animate(0);
+  </script>
+</body>
+</html>
